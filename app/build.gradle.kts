@@ -62,6 +62,8 @@ dependencies {
     implementation("androidx.navigation3:navigation3-runtime:1.2.0")
     implementation("androidx.navigation3:navigation3-ui:1.2.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0")
+    implementation(libs.play.services.cloud.messaging)
+    implementation(libs.play.services.games.v2)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
 
     // Red
