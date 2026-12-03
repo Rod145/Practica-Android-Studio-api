@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.poke_api"
+    namespace = "com.example.poketrainer"
     compileSdk {
         version = release(37)
     }
