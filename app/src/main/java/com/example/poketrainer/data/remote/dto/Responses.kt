@@ -16,6 +16,9 @@ data class TrainerDto(
 
     val pokemon: List<PokemonDto>? = null,
 
+    // ISO-8601, p. ej. "2026-11-24T18:00:00+00:00" ("Entrenador desde MM/yyyy")
+    @SerializedName("created_at") val createdAt: String? = null,
+
     )
 
 
@@ -35,6 +38,9 @@ data class PokemonDto(
     @SerializedName("sprite_url") val spriteUrl: String?,
 
     val trainer: TrainerDto? = null,        // solo en GET pokemons/{id}
+
+    // ISO-8601 ("Capturado dd/MM/yyyy" en el detalle)
+    @SerializedName("created_at") val createdAt: String? = null,
 
 ) {
 
