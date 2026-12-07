@@ -54,28 +54,22 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.compose.material:material-icons-extended")
 
-    // ViewModel + StateFlow en Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
 
-    // Navegación: Navigation 3
     implementation("androidx.navigation3:navigation3-runtime:1.2.0")
     implementation("androidx.navigation3:navigation3-ui:1.2.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
 
-    // Red
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
-    // Imágenes remotas (sprites de Pokémon) con AsyncImage
     implementation("io.coil-kt:coil-compose:2.7.0")
 
-    // DataStore (token)
     implementation("androidx.datastore:datastore-preferences:1.1.7")
 
-    // Pruebas
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation(platform(libs.androidx.compose.bom))

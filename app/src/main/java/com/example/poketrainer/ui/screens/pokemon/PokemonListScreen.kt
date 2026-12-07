@@ -13,98 +13,64 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.poketrainer.ui.UiState
-import com.example.poketrainer.ui.components.EmptyView
-import com.example.poketrainer.ui.components.ErrorView
-import com.example.poketrainer.ui.components.LoadingView
-import com.example.poketrainer.ui.components.PokemonCard
-@OptIn(ExperimentalMaterial3Api::class)
+import com.example.poketrainer.ui.components.cajaPokemon
+import com.example.poketrainer.ui.components.cargando
+import com.example.poketrainer.ui.components.mensajeError
+import com.example.poketrainer.ui.components.pokemonsEjemplo
+import com.example.poketrainer.ui.theme.PokeTrainerTheme
+
 @Composable
-
-fun PokemonListScreen(
-
-    onPokemonClick: (Int) -> Unit,
-
-    onAddClick: () -> Unit,
-
-    viewModel: PokemonListViewModel = viewModel(factory = PokemonListViewModel.Factory),
-
-    ) {
-
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    val snackbarHostState = remember { SnackbarHostState() }
-
-
+fun PokemonListScreen(onPokemonClick: (Int) -> Unit, onAddClick: () -> Unit, viewmodel: PokemonListViewModel = viewModel(factory = PokemonListViewModel.Factory)) {
+    val state = viewmodel.uiState.collectAsState().value
 
     LaunchedEffect(Unit) {
-
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
-
+        viewmodel.cargar()
     }
 
+    PokemonListContenido(state, onPokemonClick, onAddClick, onReintentar = { viewmodel.cargar() })
+}
 
-
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PokemonListContenido(state: PokemonListState, onPokemonClick: (Int) -> Unit, onAddClick: () -> Unit, onReintentar: () -> Unit) {
     Scaffold(
-
         topBar = { TopAppBar(title = { Text("Mi equipo") }) },
-
         floatingActionButton = {
-
-            ExtendedFloatingActionButton(
-
-                onClick = onAddClick,
-
-                icon = { Icon(Icons.Default.Add, null) },
-
-                text = { Text("Capturar") },
-
-                )
-
-        },
-
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-
-        ) { padding ->
-
-        Box(Modifier.padding(padding).fillMaxSize()) {
-
-            when (val s = state) {
-
-                UiState.Loading -> LoadingView()
-
-                is UiState.Error -> ErrorView(s.message, onRetry = viewModel::load)
-
-                is UiState.Success ->
-
-                    if (s.data.isEmpty()) EmptyView("Aún no has capturado ningún Pokémon")
-
-                    else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-
-                        items(s.data, key = { it.id }) { pokemon ->
-
-                            PokemonCard(pokemon, onClick = { onPokemonClick(pokemon.id) })
-
-                        }
-
-                    }
-
-            }
-
+            ExtendedFloatingActionButton(onClick = onAddClick, icon = { Icon(Icons.Default.Add, contentDescription = null) }, text = { Text("Capturar") })
         }
-
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            if (state.cargando) {
+                cargando()
+            } else if (state.mensaje != "") {
+                mensajeError(state.mensaje, reintentar = onReintentar)
+            } else if (state.pokemons.isEmpty()) {
+                Text("Aún no has capturado ningún Pokémon", modifier = Modifier.align(Alignment.Center))
+            } else {
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(state.pokemons) { pokemon ->
+                        cajaPokemon(pokemon, onClick = { onPokemonClick(pokemon.id) })
+                    }
+                }
+            }
+        }
     }
+}
 
+@Composable
+@Preview(showBackground = true)
+fun prPokemonList() {
+    PokeTrainerTheme {
+        PokemonListContenido(PokemonListState(cargando = false, pokemons = pokemonsEjemplo), {}, {}, {})
+    }
 }

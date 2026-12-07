@@ -8,125 +8,38 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.remote.dto.PokemonDto
-import com.example.poketrainer.data.repository.PokemonChange
 import com.example.poketrainer.data.repository.PokemonRepository
-import com.example.poketrainer.ui.UiState
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class PokemonListState(
+    val cargando: Boolean = true,
+    val mensaje: String = "",
+    val pokemons: List<PokemonDto> = emptyList()
+)
+
 class PokemonListViewModel(private val repository: PokemonRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(PokemonListState())
+    val uiState = _uiState.asStateFlow()
 
-
-
-    private val _uiState = MutableStateFlow<UiState<List<PokemonDto>>>(UiState.Loading)
-
-    val uiState: StateFlow<UiState<List<PokemonDto>>> = _uiState.asStateFlow()
-
-
-
-    // Eventos de una sola vez (Snackbar)
-
-    private val _messages = MutableSharedFlow<String>()
-
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
-
-
-
-    init {
-
-        load()
-
-        // Navigation 3 conserva este ViewModel mientras MyPokemon siga en el back stack.
-
-        // En lugar de "devolver resultados" entre pantallas, se escuchan los cambios del repositorio.
-
+    fun cargar() {
+        _uiState.update { it.copy(cargando = true, mensaje = "") }
         viewModelScope.launch {
-
-            repository.changes.collect { change ->
-
-                when (change) {
-
-                    PokemonChange.Saved -> load()
-
-                    is PokemonChange.Released -> removeLocal(change.id)
-
-                }
-
+            when (val result = repository.getMyPokemon()) {
+                is ApiResult.Success -> _uiState.update { it.copy(cargando = false, pokemons = result.data.data) }
+                is ApiResult.Error -> _uiState.update { it.copy(cargando = false, mensaje = result.message) }
             }
-
         }
-
     }
-
-
-
-    fun load() {
-
-        viewModelScope.launch {
-
-            _uiState.value = UiState.Loading
-
-            _uiState.value = when (val result = repository.getMyPokemon()) {
-
-                is ApiResult.Success -> UiState.Success(result.data.data)
-
-                is ApiResult.Error -> UiState.Error(result.message, result.code)
-
-            }
-
-        }
-
-    }
-
-
-
-    fun release(pokemon: PokemonDto) {
-
-        viewModelScope.launch {
-
-            when (val result = repository.delete(pokemon.id)) {
-
-                // La tarjeta desaparece al recibir PokemonChange.Released (sin recargar la lista)
-
-                is ApiResult.Success -> _messages.emit(pokemon.nombre + " fue liberado")
-
-                is ApiResult.Error -> _messages.emit(result.message)
-
-            }
-
-        }
-
-    }
-
-
-
-    private fun removeLocal(id: Int) = _uiState.update { state ->
-
-        if (state is UiState.Success) UiState.Success(state.data.filterNot { it.id == id }) else state
-
-    }
-
-
 
     companion object {
-
         val Factory = viewModelFactory {
-
             initializer {
-
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PokeTrainerApp
-
                 PokemonListViewModel(app.container.pokemonRepository)
-
             }
-
         }
-
     }
-
 }

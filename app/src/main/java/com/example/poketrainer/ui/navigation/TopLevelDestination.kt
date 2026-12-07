@@ -8,12 +8,9 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import com.example.poketrainer.R
+
 enum class TopLevelDestination(val key: NavKey, @StringRes val label: Int, val icon: ImageVector) {
-
     TEAM(MyPokemon, R.string.nav_team, Icons.Outlined.CatchingPokemon),
-
     TRAINERS(Trainers, R.string.nav_trainers, Icons.Outlined.Groups),
-
     PROFILE(Profile, R.string.nav_profile, Icons.Outlined.Person),
-
 }

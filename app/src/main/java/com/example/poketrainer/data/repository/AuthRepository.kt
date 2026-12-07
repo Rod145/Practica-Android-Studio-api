@@ -16,14 +16,13 @@ class AuthRepository(private val api: PokeApiService, private val tokenManager: 
     val isLoggedIn: Flow<Boolean> = tokenManager.token.map { it != null }
 
     suspend fun login(email: String, password: String): ApiResult<TrainerDto> =
-        authenticate { api.login(LoginRequest(email, password)) }
+        guardarSesion(safeApiCall { api.login(LoginRequest(email, password)) })
 
     suspend fun register(request: RegisterRequest): ApiResult<TrainerDto> =
-        authenticate { api.register(request) }
+        guardarSesion(safeApiCall { api.register(request) })
 
-    // Login y registro hacen lo mismo: guardar token y devolver el entrenador
-    private suspend fun authenticate(call: suspend () -> AuthResponse): ApiResult<TrainerDto> =
-        when (val result = safeApiCall { call() }) {
+    private suspend fun guardarSesion(result: ApiResult<AuthResponse>): ApiResult<TrainerDto> =
+        when (result) {
             is ApiResult.Success -> {
                 tokenManager.save(result.data.accessToken, result.data.trainer.id)
                 ApiResult.Success(result.data.trainer)

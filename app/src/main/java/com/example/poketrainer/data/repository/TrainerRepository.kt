@@ -3,6 +3,7 @@ package com.example.poketrainer.data.repository
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.remote.PokeApiService
+import com.example.poketrainer.data.remote.dto.MessageResponse
 import com.example.poketrainer.data.remote.dto.UpdateTrainerRequest
 import com.example.poketrainer.data.safeApiCall
 
@@ -14,7 +15,9 @@ class TrainerRepository(private val api: PokeApiService, private val tokenManage
 
     suspend fun update(id: Int, body: UpdateTrainerRequest) = safeApiCall { api.updateTrainer(id, body).data }
 
-    // Al eliminar la cuenta se borra también el token local
-    suspend fun deleteAccount(id: Int) = safeApiCall { api.deleteTrainer(id) }
-        .also { if (it is ApiResult.Success) tokenManager.clear() }
+    suspend fun deleteAccount(id: Int): ApiResult<MessageResponse> {
+        val result = safeApiCall { api.deleteTrainer(id) }
+        if (result is ApiResult.Success) tokenManager.clear()
+        return result
+    }
 }

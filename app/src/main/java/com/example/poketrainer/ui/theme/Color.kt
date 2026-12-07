@@ -2,10 +2,6 @@ package com.example.poketrainer.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta Material 3 a partir del color semilla #C62828 (rojo Pokébola). Sección 8.1 de la práctica.
-// Si regeneras el esquema con Material Theme Builder, reemplaza estos valores.
-
-// ---------- Modo claro ----------
 val PrimaryLight = Color(0xFFC62828)
 val OnPrimaryLight = Color(0xFFFFFFFF)
 val PrimaryContainerLight = Color(0xFFFFDAD5)
@@ -43,7 +39,6 @@ val InverseSurfaceLight = Color(0xFF392E2D)
 val InverseOnSurfaceLight = Color(0xFFFFEDEA)
 val InversePrimaryLight = Color(0xFFFFB4A9)
 
-// ---------- Modo oscuro ----------
 val PrimaryDark = Color(0xFFFFB4A9)
 val OnPrimaryDark = Color(0xFF690002)
 val PrimaryContainerDark = Color(0xFF930006)
@@ -81,5 +76,4 @@ val InverseSurfaceDark = Color(0xFFF1DFDC)
 val InverseOnSurfaceDark = Color(0xFF392E2D)
 val InversePrimaryDark = Color(0xFFC62828)
 
-// Rojo más oscuro para el degradado del Splash (primary → PokeRedDark)
 val PokeRedDark = Color(0xFF8E0000)
